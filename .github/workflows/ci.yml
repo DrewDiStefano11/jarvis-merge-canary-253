@@ -1,0 +1,27 @@
+name: Disposable merge canary
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [backend-static, backend-migrations, backend-git-linux, backend-tests-runtime, backend-tests-autonomy, backend-tests-models, backend-tests-system, backend, frontend, repository-integrity, runtime-browser]
+    env:
+      CHECK: ${{ matrix.check }}
+      CANARY_HEAD: ${{ github.head_ref }}
+    steps:
+      - name: Run synthetic protection fixture
+        run: |
+          test -n "$CHECK"
+          if [ "$CHECK" = backend-static ] && [ "$CANARY_HEAD" = canary/missing-check ]; then
+            exit 1
+          fi
