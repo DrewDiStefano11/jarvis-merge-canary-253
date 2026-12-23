@@ -1,1 +1,1 @@
-Synthetic baseline documentation.
+Required check denial fixture.
